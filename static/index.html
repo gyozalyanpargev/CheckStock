@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CheckStock · Где сейчас товар?</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/favicon.svg" alt="" width="32" height="32">
+      <div>
+        <h1>CheckStock</h1>
+        <p>Где сейчас товар?</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button type="button" role="tab" class="tab" id="tab-stock" data-tab="stock" aria-controls="panel-stock" aria-selected="true">Остатки и движение</button>
+      <button type="button" role="tab" class="tab" id="tab-history" data-tab="history" aria-controls="panel-history" aria-selected="false">Склады и история</button>
+    </nav>
+    <div class="topbar-tools">
+      <label class="actor" title="Это имя попадёт в историю операций">
+        <span>Сотрудник</span>
+        <input id="actor" type="text" maxlength="60" placeholder="Оператор" autocomplete="off">
+      </label>
+      <button type="button" class="btn btn-quiet" id="btn-reset">Сброс к тестовым данным</button>
+      <button type="button" class="btn btn-quiet" id="btn-theme" title="Светлая или тёмная тема">Тема</button>
+    </div>
+  </header>
+
+  <main>
+    <p class="banner" id="load-error" role="alert" hidden></p>
+
+    <!-- 1. Остатки и движение -->
+    <section class="panel" id="panel-stock" role="tabpanel" aria-labelledby="tab-stock">
+      <div class="summary card">
+        <div class="flowbar" id="flowbar" role="img" aria-label="Распределение товара"></div>
+        <dl class="totals" id="totals"></dl>
+      </div>
+
+      <div class="workspace">
+        <div class="workspace-main">
+          <section class="card fill stock-card">
+            <div class="card-head">
+              <h2>Остатки по артикулам и ФФ</h2>
+              <input id="stock-search" type="search" placeholder="Артикул или название" aria-label="Поиск товара">
+            </div>
+            <div class="scroll">
+              <table class="stock-table">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Товар</th>
+                    <th rowspan="2">ФФ</th>
+                    <th colspan="3" class="group">На складе, шт.</th>
+                    <th colspan="3" class="group">В пути, шт.</th>
+                  </tr>
+                  <tr>
+                    <th class="num">Физически</th>
+                    <th class="num">Доступно</th>
+                    <th class="num">Резерв FBS</th>
+                    <th class="num">Между ФФ</th>
+                    <th class="num">На МП (FBO)</th>
+                    <th class="num">Клиенту (FBS)</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card fill pending-card">
+            <div class="card-head">
+              <h2>Ждут действия <span class="count" id="pending-count">0</span></h2>
+              <span class="muted">Резервы FBS, перемещения и поставки FBO в пути</span>
+            </div>
+            <ul class="pending scroll" id="pending"></ul>
+          </section>
+        </div>
+
+        <aside class="card actions" aria-label="Быстрые действия">
+          <div class="segmented" id="action-kinds" role="group" aria-label="Операция">
+            <button type="button" data-kind="receipt" aria-pressed="true">Приход</button>
+            <button type="button" data-kind="transfer" aria-pressed="false">Перемещение</button>
+            <button type="button" data-kind="fbs" aria-pressed="false">Резерв FBS</button>
+            <button type="button" data-kind="fbo" aria-pressed="false">FBO</button>
+          </div>
+          <form id="action-form" novalidate></form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. Склады и история -->
+    <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <section class="card fill warehouses-card">
+        <div class="card-head">
+          <h2>Склады фулфилмента</h2>
+          <span class="muted">Остатки и история удалённого ФФ сохраняются</span>
+          <form id="warehouse-form" class="inline-form" novalidate>
+            <input id="warehouse-name" type="text" maxlength="80" placeholder="Название нового ФФ" aria-label="Название нового ФФ" autocomplete="off">
+            <button class="btn btn-primary" type="submit">Добавить ФФ</button>
+          </form>
+        </div>
+        <p class="form-error" id="warehouse-error" role="alert" hidden></p>
+        <div class="scroll">
+          <table class="warehouses-table">
+            <thead>
+              <tr>
+                <th>ФФ</th><th>Статус</th>
+                <th class="num">Артикулов</th><th class="num">Физически</th>
+                <th class="num">Доступно</th><th class="num">Резерв FBS</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="warehouses-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card fill history-card">
+        <div class="card-head">
+          <h2>История операций</h2>
+          <span class="ledger" id="ledger-status"></span>
+          <div class="filters">
+            <select id="filter-product" aria-label="Товар"><option value="">Все товары</option></select>
+            <select id="filter-type" aria-label="Тип операции">
+              <option value="">Все операции</option>
+              <option value="receipt">Приход на ФФ</option>
+              <option value="transfer_ship">Отправка перемещения</option>
+              <option value="transfer_receive">Приёмка перемещения</option>
+              <option value="fbs_reserve">Резерв FBS</option>
+              <option value="fbs_cancel">Отмена резерва FBS</option>
+              <option value="fbs_ship">Отправка FBS</option>
+              <option value="fbo_ship">Отправка FBO</option>
+              <option value="fbo_receive">Приёмка FBO</option>
+            </select>
+          </div>
+        </div>
+        <div class="scroll">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Когда</th><th>Операция</th><th>Товар</th><th class="num">Кол-во</th>
+                <th>Откуда</th><th>Куда</th><th>Статус сейчас</th><th>Кто</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+          <button type="button" class="btn btn-quiet more" id="history-more" hidden>Показать ещё</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form method="dialog" id="dialog-form">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+      <input id="dialog-input" type="text" maxlength="80" aria-labelledby="dialog-title" autocomplete="off" hidden>
+      <p class="form-error" id="dialog-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-quiet" id="dialog-cancel">Отмена</button>
+        <button type="submit" class="btn" id="dialog-ok"></button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

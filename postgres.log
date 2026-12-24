@@ -1,0 +1,73 @@
+2026-12-25 00:03:06.798 +04 [8768] LOG:  starting PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit
+2026-12-25 00:03:06.802 +04 [8768] LOG:  listening on IPv6 address "::", port 5432
+2026-12-25 00:03:06.803 +04 [8768] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-25 00:03:07.065 +04 [7100] LOG:  database system was shut down at 2026-12-21 16:45:58 +04
+2026-12-25 00:03:07.116 +04 [8768] LOG:  database system is ready to accept connections
+2026-12-25 00:03:07.289 +04 [6444] FATAL:  role "parge" does not exist
+2026-12-25 00:03:07.354 +04 [5060] FATAL:  role "checkstock" does not exist
+2026-12-25 00:03:10.169 +04 [9768] ERROR:  column "id" referenced in foreign key constraint does not exist
+2026-12-25 00:03:10.169 +04 [9768] STATEMENT:  
+	CREATE TABLE documents (
+		id SERIAL NOT NULL, 
+		kind VARCHAR(10) NOT NULL, 
+		status VARCHAR(12) NOT NULL, 
+		product_id INTEGER NOT NULL, 
+		qty BIGINT NOT NULL, 
+		from_warehouse_id INTEGER NOT NULL, 
+		to_warehouse_id INTEGER, 
+		marketplace VARCHAR(20), 
+		comment VARCHAR(240) NOT NULL, 
+		created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+		updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+		PRIMARY KEY (id), 
+		CONSTRAINT ck_document_qty CHECK (qty > 0), 
+		CONSTRAINT ck_document_lifecycle CHECK ((kind = 'transfer' AND status IN ('in_transit', 'received') AND to_warehouse_id IS NOT NULL AND to_warehouse_id <> from_warehouse_id) OR (kind = 'fbs' AND status IN ('reserved', 'cancelled', 'in_transit') AND to_warehouse_id IS NULL) OR (kind = 'fbo' AND status IN ('in_transit', 'received') AND to_warehouse_id IS NULL)), 
+		FOREIGN KEY(product_id) REFERENCES products (id) ON DELETE RESTRICT, 
+		FOREIGN KEY(from_warehouse_id) REFERENCES warehouses (id) ON DELETE RESTRICT, 
+		FOREIGN KEY(to_warehouse_id) REFERENCES warehouses (id) ON DELETE RESTRICT
+	)
+	
+	
+2026-12-25 00:03:59.227 +04 [15220] FATAL:  role "parge" does not exist
+2026-12-25 00:04:01.415 +04 [7224] ERROR:  column "id" referenced in foreign key constraint does not exist
+2026-12-25 00:04:01.415 +04 [7224] STATEMENT:  
+	CREATE TABLE documents (
+		id SERIAL NOT NULL, 
+		kind VARCHAR(10) NOT NULL, 
+		status VARCHAR(12) NOT NULL, 
+		product_id INTEGER NOT NULL, 
+		qty BIGINT NOT NULL, 
+		from_warehouse_id INTEGER NOT NULL, 
+		to_warehouse_id INTEGER, 
+		marketplace VARCHAR(20), 
+		comment VARCHAR(240) NOT NULL, 
+		created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+		updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+		PRIMARY KEY (id), 
+		CONSTRAINT ck_document_qty CHECK (qty > 0), 
+		CONSTRAINT ck_document_lifecycle CHECK ((kind = 'transfer' AND status IN ('in_transit', 'received') AND to_warehouse_id IS NOT NULL AND to_warehouse_id <> from_warehouse_id) OR (kind = 'fbs' AND status IN ('reserved', 'cancelled', 'in_transit') AND to_warehouse_id IS NULL) OR (kind = 'fbo' AND status IN ('in_transit', 'received') AND to_warehouse_id IS NULL)), 
+		FOREIGN KEY(product_id) REFERENCES products (id) ON DELETE RESTRICT, 
+		FOREIGN KEY(from_warehouse_id) REFERENCES warehouses (id) ON DELETE RESTRICT, 
+		FOREIGN KEY(to_warehouse_id) REFERENCES warehouses (id) ON DELETE RESTRICT
+	)
+	
+	
+2026-12-25 00:08:07.051 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:08:11.762 +04 [9968] LOG:  checkpoint complete: wrote 43 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=4.655 s, sync=0.028 s, total=4.712 s; sync files=41, longest=0.003 s, average=0.001 s; distance=236 kB, estimate=236 kB; lsn=0/1D3E278, redo lsn=0/1D3E1E8
+2026-12-25 00:13:08.391 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:13:12.000 +04 [9968] LOG:  checkpoint complete: wrote 32 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=3.518 s, sync=0.014 s, total=3.609 s; sync files=21, longest=0.002 s, average=0.001 s; distance=205 kB, estimate=233 kB; lsn=0/1D71898, redo lsn=0/1D71840
+2026-12-25 00:17:15.751 +04 [12180] FATAL:  role "parge" does not exist
+2026-12-25 00:18:08.017 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:18:23.183 +04 [9968] LOG:  checkpoint complete: wrote 138 buffers (0.8%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=15.086 s, sync=0.052 s, total=15.168 s; sync files=81, longest=0.003 s, average=0.001 s; distance=713 kB, estimate=713 kB; lsn=0/1E23D50, redo lsn=0/1E23CC0
+2026-12-25 00:23:12.445 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:23:19.765 +04 [9968] LOG:  checkpoint complete: wrote 61 buffers (0.4%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=6.688 s, sync=0.037 s, total=8.132 s; sync files=47, longest=0.003 s, average=0.001 s; distance=180 kB, estimate=659 kB; lsn=0/1E50FF0, redo lsn=0/1E50F98
+2026-12-25 00:38:10.807 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:38:13.609 +04 [9968] LOG:  checkpoint complete: wrote 25 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.755 s, sync=0.016 s, total=2.806 s; sync files=22, longest=0.002 s, average=0.001 s; distance=10 kB, estimate=594 kB; lsn=0/1E538B8, redo lsn=0/1E53860
+2026-12-25 00:43:10.612 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:43:12.659 +04 [9968] LOG:  checkpoint complete: wrote 19 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.017 s, sync=0.014 s, total=2.049 s; sync files=20, longest=0.002 s, average=0.001 s; distance=7 kB, estimate=536 kB; lsn=0/1E557D8, redo lsn=0/1E55780
+2026-12-25 00:48:10.672 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:48:12.972 +04 [9968] LOG:  checkpoint complete: wrote 20 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.220 s, sync=0.043 s, total=2.302 s; sync files=21, longest=0.004 s, average=0.003 s; distance=8 kB, estimate=483 kB; lsn=0/1E57BC0, redo lsn=0/1E57B68
+2026-12-25 00:53:10.984 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 00:53:13.152 +04 [9968] LOG:  checkpoint complete: wrote 20 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.140 s, sync=0.014 s, total=2.170 s; sync files=21, longest=0.002 s, average=0.001 s; distance=10 kB, estimate=436 kB; lsn=0/1E5A650, redo lsn=0/1E5A5F8
+2026-12-25 01:03:10.163 +04 [9968] LOG:  checkpoint starting: time
+2026-12-25 01:03:17.364 +04 [9968] LOG:  checkpoint complete: wrote 65 buffers (0.4%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=7.046 s, sync=0.047 s, total=7.204 s; sync files=46, longest=0.006 s, average=0.002 s; distance=244 kB, estimate=417 kB; lsn=0/1E977D0, redo lsn=0/1E97740
