@@ -1,0 +1,24 @@
+name: tests
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: checkstock
+          POSTGRES_PASSWORD: checkstock
+          POSTGRES_DB: checkstock
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U checkstock" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
