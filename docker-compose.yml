@@ -1,0 +1,35 @@
+# Дополнительный вариант запуска: docker compose up --build. Основной (без Docker) описан в README.md.
+name: checkstock
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: checkstock
+      POSTGRES_PASSWORD: checkstock
+      POSTGRES_DB: checkstock
+    ports:
+      # Только с этого компьютера. 5433, чтобы не мешать уже установленному PostgreSQL.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U checkstock -d checkstock"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://checkstock:checkstock@db:5432/checkstock
+    ports:
+      - "127.0.0.1:8085:8085"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
